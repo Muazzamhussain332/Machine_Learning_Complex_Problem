@@ -39,8 +39,9 @@ warnings.filterwarnings("ignore", category=UserWarning)
 # -----------------------------------------------------------------------------
 # 0. USER SETTINGS
 # -----------------------------------------------------------------------------
-BASE_DIR = Path(__file__).resolve().parent
-DATA_PATH = BASE_DIR / "Steel_industry_data.csv"  # Keep CSV beside this Python file.
+SCRIPT_PATH = Path(__file__).resolve() if "__file__" in globals() else None
+BASE_DIR = SCRIPT_PATH.parent if SCRIPT_PATH is not None else Path.cwd().resolve()
+DATA_PATH = BASE_DIR / "Steel_industry_data.csv"  # Keep CSV beside this Python file or notebook.
 OUTPUT_DIR = BASE_DIR / "OEL_outputs"
 RANDOM_STATE = 42
 
@@ -946,8 +947,9 @@ save_required_results(required_results)
 
 # Include the exact code used in the generated submission folder.
 try:
-    shutil.copy2(Path(__file__).resolve(), OUTPUT_DIR / "solution.py")
-except Exception as copy_error:
+    source_path = SCRIPT_PATH or (BASE_DIR / "solution.py")
+    shutil.copy2(source_path, OUTPUT_DIR / "solution.py")
+except OSError as copy_error:
     print(f"Warning: could not copy solution.py into output folder: {copy_error}")
 
 # -----------------------------------------------------------------------------
